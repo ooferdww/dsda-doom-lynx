@@ -693,6 +693,16 @@ static arg_config_t arg_config[dsda_arg_count] = {
     "sets a special flag to compensate for sync errors in certain demos",
     arg_null,
   },
+  [dsda_arg_telemetry_in] = {
+    "-telemetry_in", NULL, NULL,
+    "batch plays all .lmp demos in the given folder and exports per-tic CSV telemetry",
+    arg_string,
+  },
+  [dsda_arg_telemetry_out] = {
+    "-telemetry_out", NULL, NULL,
+    "output folder for telemetry CSV files (defaults to -telemetry_in folder)",
+    arg_string,
+  },
 };
 
 static dsda_arg_t arg_value[dsda_arg_count];

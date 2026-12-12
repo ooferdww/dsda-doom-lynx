@@ -219,6 +219,8 @@ set(COMMON_SRC
     dsda/state.h
     dsda/stretch.c
     dsda/stretch.h
+    dsda/telemetry.c
+    dsda/telemetry.h
     dsda/text_color.c
     dsda/text_color.h
     dsda/text_file.c

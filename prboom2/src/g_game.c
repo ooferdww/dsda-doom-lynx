@@ -113,6 +113,7 @@
 #include "dsda/playback.h"
 #include "dsda/skill_info.h"
 #include "dsda/skip.h"
+#include "dsda/telemetry.h"
 #include "dsda/time.h"
 #include "dsda/tracker.h"
 #include "dsda/split_tracker.h"
@@ -1699,7 +1700,9 @@ void G_Ticker (void)
   switch (gamestate)
   {
     case GS_LEVEL:
+      dsda_TelemetryBeforeTic();
       P_Ticker();
+      dsda_TelemetryRecordTic(gametic, leveltime);
       P_WalkTicker();
       mlooky = 0;
       AM_Ticker();
@@ -4023,6 +4026,19 @@ static int LoadDemo(const char *name, const byte **buffer, int *length)
 
 void G_DoPlayDemo(void)
 {
+  if (dsda_TelemetryActive())
+  {
+    void ResetOverruns(void);
+
+    gametic = 0;
+    maketic = 0;
+    boom_basetic = 0;
+    true_basetic = 0;
+    totalleveltimes = 0;
+    levels_completed = 0;
+    ResetOverruns();
+  }
+
   if (LoadDemo(defdemoname, &demobuffer, &demolength))
   {
     G_StartDemoPlayback(demobuffer, demolength, PLAYBACK_NORMAL);
@@ -4064,6 +4080,24 @@ dboolean G_CheckDemoStatus (void)
     dsda_EndDemoRecording();
 
     return false;  // killough
+  }
+
+  if (dsda_TelemetryActive())
+  {
+    dsda_TelemetryFinishCurrentDemo();
+
+    // Full state reset between batch demos
+    dsda_ClearPlaybackStream();
+    G_ReloadDefaults();
+    netgame = false;
+    deathmatch = false;
+
+    if (dsda_TelemetryStartNextDemo())
+    {
+      return true;
+    }
+    dsda_TelemetryShutdown();
+    I_SafeExit(0);
   }
 
   if (timingdemo)

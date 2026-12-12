@@ -105,6 +105,7 @@
 #include "dsda/skill_info.h"
 #include "dsda/skip.h"
 #include "dsda/sndinfo.h"
+#include "dsda/telemetry.h"
 #include "dsda/time.h"
 #include "dsda/utility.h"
 #include "dsda/wad_stats.h"
@@ -2278,6 +2279,12 @@ static void D_DoomMainSetup(void)
   }
 
   dsda_ExecutePlaybackOptions();
+
+  dsda_TelemetryInit();
+  if (dsda_TelemetryActive())
+  {
+    dsda_TelemetryStartNextDemo();
+  }
 
   if (slot == -1 && !userdemo)
   {
